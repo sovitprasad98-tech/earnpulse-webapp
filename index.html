@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EarnPulse – Watch Ad</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      background:var(--tg-theme-bg-color,#0f0f1a);
+      color:var(--tg-theme-text-color,#fff);
+      min-height:100vh;display:flex;align-items:center;
+      justify-content:center;padding:20px}
+    .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+      border-radius:20px;padding:32px 24px;width:100%;max-width:380px;text-align:center}
+    .logo{font-size:2.5rem;margin-bottom:8px}
+    h1{font-size:1.4rem;font-weight:700;margin-bottom:6px;
+      background:linear-gradient(135deg,#f7c948,#ff7043);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sub{font-size:.85rem;color:rgba(255,255,255,.5);margin-bottom:28px}
+    .ring-wrap{position:relative;width:120px;height:120px;margin:0 auto 24px}
+    .ring-wrap svg{transform:rotate(-90deg)}
+    .ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:8}
+    .ring-fill{fill:none;stroke:url(#g);stroke-width:8;stroke-linecap:round;
+      stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset .4s ease}
+    .ring-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      font-size:2rem;font-weight:800;color:#f7c948}
+    .state{display:none}.state.on{display:block}
+    .btn{background:linear-gradient(135deg,#f7c948,#ff7043);border:none;
+      border-radius:14px;color:#fff;font-size:1rem;font-weight:700;
+      padding:16px 32px;cursor:pointer;width:100%;margin-top:12px;
+      transition:transform .15s,opacity .15s}
+    .btn:active{transform:scale(.97);opacity:.9}
+    .btn:disabled{background:rgba(255,255,255,.15);cursor:not-allowed}
+    .tag{display:inline-block;font-size:.75rem;padding:4px 12px;
+      border-radius:20px;font-weight:600;margin-bottom:12px}
+    .tag-watch{background:rgba(247,201,72,.2);color:#f7c948}
+    .tag-done{background:rgba(67,233,123,.2);color:#43e97b}
+    .reward{display:inline-block;background:linear-gradient(135deg,#43e97b,#38f9d7);
+      color:#0a2e1e;font-size:1.8rem;font-weight:800;padding:10px 28px;
+      border-radius:50px;margin:16px 0}
+    .ad-box{margin:16px 0;min-height:80px;background:rgba(255,255,255,.03);
+      border-radius:12px;overflow:hidden}
+    .foot{display:flex;justify-content:space-between;font-size:.8rem;
+      color:rgba(255,255,255,.35);margin-top:20px;padding-top:16px;
+      border-top:1px solid rgba(255,255,255,.07)}
+    .pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+    @keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">📺</div>
+  <h1>Watch & Earn</h1>
+  <p class="sub">Complete the ad to earn ₹3–₹5</p>
+
+  <!-- Ready -->
+  <div id="s-ready" class="state on">
+    <div class="ring-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f7c948"/>
+          <stop offset="100%" stop-color="#ff7043"/>
+        </linearGradient></defs>
+        <circle class="ring-bg" cx="60" cy="60" r="50"/>
+        <circle class="ring-fill" id="r1" cx="60" cy="60" r="50"/>
+      </svg>
+      <div class="ring-num">15</div>
+    </div>
+    <div class="ad-box" id="ad-box"></div>
+    <button class="btn" onclick="startAd()">▶️ Start Watching</button>
+  </div>
+
+  <!-- Watching -->
+  <div id="s-watch" class="state">
+    <span class="tag tag-watch">⏳ Watching...</span>
+    <div class="ring-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <defs><linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f7c948"/>
+          <stop offset="100%" stop-color="#ff7043"/>
+        </linearGradient></defs>
+        <circle class="ring-bg" cx="60" cy="60" r="50"/>
+        <circle class="ring-fill" id="r2" cx="60" cy="60" r="50" style="stroke:url(#g2)"/>
+      </svg>
+      <div class="ring-num" id="cnt">15</div>
+    </div>
+    <p style="font-size:.85rem;color:rgba(255,255,255,.5);margin-top:8px">
+      Stay on page to earn reward
+    </p>
+  </div>
+
+  <!-- Success -->
+  <div id="s-done" class="state">
+    <span class="tag tag-done">✅ Completed!</span>
+    <div class="pop">
+      <div style="font-size:3rem;margin:12px 0">🎉</div>
+      <p style="color:rgba(255,255,255,.6);font-size:.9rem">You earned</p>
+      <div class="reward" id="reward-val">₹?</div>
+      <p style="color:rgba(255,255,255,.5);font-size:.8rem">Credited to your balance!</p>
+    </div>
+    <button class="btn" style="margin-top:20px" onclick="tg.close()">🏠 Back to Bot</button>
+  </div>
+
+  <!-- Error -->
+  <div id="s-err" class="state">
+    <div style="font-size:2.5rem;margin:16px 0">⛔</div>
+    <p id="err-msg" style="color:#ff5757;font-size:.95rem;margin-bottom:16px">Error occurred.</p>
+    <button class="btn" onclick="tg.close()">Close</button>
+  </div>
+
+  <div class="foot">
+    <span>🔒 Secure</span>
+    <span>⚡ Auto Credit</span>
+    <span>🛡️ Anti-Fraud</span>
+  </div>
+</div>
+
+<script>
+  const tg     = window.Telegram.WebApp;
+  const CIRC   = 314;
+  const AD_SEC = 15;
+  let uid = new URLSearchParams(location.search).get("uid") || "";
+  let timer, adLoaded = false;
+
+  tg.ready(); tg.expand();
+  if (!uid) showErr("Invalid session. Reopen from bot.");
+
+  function show(id){
+    ["s-ready","s-watch","s-done","s-err"].forEach(s=>
+      document.getElementById(s).classList.remove("on"));
+    document.getElementById(id).classList.add("on");
+  }
+  function showErr(msg){
+    document.getElementById("err-msg").textContent = msg;
+    show("s-err");
+  }
+  function loadAd(){
+    if(adLoaded) return; adLoaded=true;
+    const s=document.createElement("script");
+    s.src="https://overestimatecapricornspittle.com/dd/20/a0/dd20a096a77f21c03e2a15bfdeda4dcf.js";
+    s.async=true;
+    document.getElementById("ad-box").appendChild(s);
+  }
+  function startAd(){
+    if(!uid){showErr("Session error.");return;}
+    loadAd(); show("s-watch");
+    let rem=AD_SEC;
+    const ring=document.getElementById("r2"),cnt=document.getElementById("cnt");
+    const upd=()=>{ring.style.strokeDashoffset=CIRC-(CIRC*((AD_SEC-rem)/AD_SEC));cnt.textContent=rem};
+    upd();
+    timer=setInterval(()=>{rem--;upd();if(rem<=0){clearInterval(timer);send();}},1000);
+  }
+  function send(){
+    const ts=Math.floor(Date.now()/1000);
+    try{
+      tg.sendData(JSON.stringify({action:"ad_complete",timestamp:ts,token:`${uid}_${ts}`}));
+      const r=[3,3.5,4,4.5,5];
+      document.getElementById("reward-val").textContent="₹"+r[Math.floor(Math.random()*r.length)].toFixed(2);
+      show("s-done");
+    }catch(e){showErr("Send failed. Close and retry.");}
+  }
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden&&timer){clearInterval(timer);timer=null;showErr("You left the page! Restart ad.");}
+  });
+</script>
+</body>
+</html>
