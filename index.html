@@ -121,11 +121,19 @@
   const tg     = window.Telegram.WebApp;
   const CIRC   = 314;
   const AD_SEC = 15;
+  
+  // UID - URL se ya Telegram initData se lo
   let uid = new URLSearchParams(location.search).get("uid") || "";
+  
+  // Agar URL mein uid nahi hai toh initData se try karo
+  if (!uid && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    uid = String(tg.initDataUnsafe.user.id);
+  }
+  
   let timer, adLoaded = false;
 
   tg.ready(); tg.expand();
-  if (!uid) showErr("Invalid session. Reopen from bot.");
+  if (!uid) showErr("Invalid session. Reopen from bot using Watch Ads button.");
 
   function show(id){
     ["s-ready","s-watch","s-done","s-err"].forEach(s=>
